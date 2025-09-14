@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACE READY: Training Load Calculator</title>
+    <!-- Tailwind CSS CDN for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font import for Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        /* Custom styles for the black and red theme */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000; /* Black background */
+            color: #e5e5e5; /* Light grey text for contrast */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+            box-sizing: border-box;
+        }
+        .container {
+            background-color: #1a1a1a; /* Darker grey for container */
+            border-radius: 1rem; /* Rounded corners */
+            padding: 2rem;
+            width: 100%;
+            max-width: 600px; /* Max width for better readability */
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5); /* Subtle shadow */
+            border: 1px solid #ff0000; /* Red border */
+        }
+        h1 {
+            color: #ff0000; /* Red for the title */
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 2.25rem; /* Larger font for title */
+            font-weight: bold;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #ff0000; /* Red for labels */
+        }
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #ff0000; /* Red border for inputs */
+            border-radius: 0.5rem; /* Rounded corners */
+            background-color: #333; /* Darker input background */
+            color: #fff; /* White text in inputs */
+            appearance: none; /* Remove default select arrow */
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            cursor: pointer;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #ff4d4d; /* Lighter red on focus */
+            box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.5); /* Red glow on focus */
+        }
+        .select-wrapper {
+            position: relative;
+        }
+        .select-wrapper::after {
+            content: '▼';
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #ff0000;
+            pointer-events: none;
+        }
+        .results-section {
+            background-color: #0d0d0d; /* Even darker background for results */
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border: 1px dashed #ff0000; /* Dashed red border */
+        }
+        .result-item {
+            margin-bottom: 1rem;
+        }
+        .result-label {
+            font-weight: 700;
+            color: #ff0000; /* Red for result labels */
+            font-size: 1.1rem;
+        }
+        .result-value {
+            font-size: 1.25rem;
+            color: #fff; /* White for result values */
+        }
+        .disclaimer {
+            font-size: 0.8rem;
+            color: #aaa;
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+        /* Styles for the traffic light description box */
+        .traffic-light-description, .menstrual-phase-description {
+            background-color: #0d0d0d;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            border: 1px dashed #ff0000;
+            color: #e5e5e5;
+            font-size: 0.9rem;
+        }
+        .traffic-light-description h3, .menstrual-phase-description h3 {
+            color: #ff0000;
+            font-weight: bold;
+            margin-bottom: 0.75rem;
+            font-size: 1.2rem;
+        }
+        .traffic-light-description ul, .menstrual-phase-description ul {
+            list-style-type: disc;
+            margin-left: 1.25rem;
+            margin-bottom: 1rem;
+        }
+        .traffic-light-description ul li, .menstrual-phase-description ul li {
+            margin-bottom: 0.3rem;
+        }
+        .traffic-light-description p, .menstrual-phase-description p {
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>ACE READY</h1>
+
+        <!-- Player Inputs Section -->
+        <div class="mb-6">
+            <label for="threeRM">3RM (Strength Lifts) (kg):</label>
+            <input type="number" id="threeRM" placeholder="e.g., 100" min="1" class="rounded-lg p-3 w-full bg-gray-700 text-white border-red-600 focus:border-red-400 focus:ring focus:ring-red-500 focus:ring-opacity-50">
+        </div>
+
+        <div class="mb-6">
+            <label for="fiveRM">5RM (Strength/Power) (kg):</label>
+            <input type="number" id="fiveRM" placeholder="e.g., 80" min="1" class="rounded-lg p-3 w-full bg-gray-700 text-white border-red-600 focus:border-red-400 focus:ring focus:ring-red-500 focus:ring-opacity-50">
+        </div>
+
+        <div class="mb-6">
+            <label for="tenRM">10RM (Quick & Dynamic / Power Work) (kg):</label>
+            <input type="number" id="tenRM" placeholder="e.g., 50" min="1" class="rounded-lg p-3 w-full bg-gray-700 text-white border-red-600 focus:border-red-400 focus:ring focus:ring-red-500 focus:ring-opacity-50">
+        </div>
+
+        <div class="mb-6 select-wrapper">
+            <label for="weeklyBlock">Weekly Block:</label>
+            <select id="weeklyBlock" class="rounded-lg p-3 w-full bg-gray-700 text-white border-red-600">
+                <option value="">Select Weekly Block</option>
+                <option value="Heavy">Heavy</option>
+                <option value="Light">Light</option>
+                <option value="Heaviest">Heaviest</option>
+                <option value="Lightest">Lightest</option>
+            </select>
+        </div>
+
+        <div class="mb-6 select-wrapper">
+            <label for="trafficLight">Daily Readiness:</label>
+            <select id="trafficLight" class="rounded-lg p-3 w-full bg-gray-700 text-white border-red-600">
+                <option value="">Select Daily Readiness</option>
+                <option value="Green">Green</option>
+                <option value="Yellow">Yellow</option>
+                <option value="Red">Red</option>
+            </select>
+        </div>
+
+        <!-- NEW: Menstrual Cycle Phase Selection -->
+        <div class="mb-6 select-wrapper">
+            <label for="menstrualPhase">Menstrual Cycle Phase:</label>
+            <select id="menstrualPhase" class="rounded-lg p-3 w-full bg-gray-700 text-white border-red-600">
+                <option value="">Select Phase</option>
+                <option value="Menstrual">Menstrual Phase (Day 1–5)</option>
+                <option value="Follicular">Follicular Phase (Day 6–14)</option>
+                <option value="Ovulatory">Ovulatory Phase (Day 15–17)</option>
+                <option value="Luteal">Luteal Phase (Day 18–28)</option>
+            </select>
+        </div>
+
+        <!-- Traffic Light Description Section -->
+        <div id="trafficLightDesc" class="traffic-light-description hidden">
+            <!-- Content will be dynamically inserted here -->
+        </div>
+
+        <!-- NEW: Menstrual Phase Description Section -->
+        <div id="menstrualPhaseDesc" class="menstrual-phase-description hidden">
+            <!-- Content will be dynamically inserted here -->
+        </div>
+
+        <!-- Results Display Section -->
+        <div class="results-section">
+            <div class="result-item">
+                <div class="result-label">Strength Target (3RM):</div>
+                <div id="strengthTarget3RM" class="result-value">Please fill in all inputs.</div>
+            </div>
+            <div class="result-item">
+                <div class="result-label">Strength/Power Target (5RM):</div>
+                <div id="strengthPowerTarget5RM" class="result-value">Please fill in all inputs.</div>
+            </div>
+            <div class="result-item">
+                <div class="result-label">Power Target (10RM):</div>
+                <div id="powerTarget10RM" class="result-value">Please fill in all inputs.</div>
+            </div>
+        </div>
+
+        <div class="disclaimer">
+            *This calculator provides guidance based on your inputs and general menstrual cycle patterns. Always consult with your coach for personalized training plans, and listen to your body. Individual responses to cycle phases can vary.
+        </div>
+    </div>
+
+    <script>
+        // Get references to DOM elements
+        const threeRMInput = document.getElementById('threeRM');
+        const fiveRMInput = document.getElementById('fiveRM');
+        const tenRMInput = document.getElementById('tenRM');
+        const weeklyBlockSelect = document.getElementById('weeklyBlock');
+        const trafficLightSelect = document.getElementById('trafficLight');
+        const menstrualPhaseSelect = document.getElementById('menstrualPhase'); // NEW
+        const strengthTarget3RMDiv = document.getElementById('strengthTarget3RM');
+        const strengthPowerTarget5RMDiv = document.getElementById('strengthPowerTarget5RM');
+        const powerTarget10RMDiv = document.getElementById('powerTarget10RM');
+        const trafficLightDescDiv = document.getElementById('trafficLightDesc');
+        const menstrualPhaseDescDiv = document.getElementById('menstrualPhaseDesc'); // NEW
+
+        // Define default sets (as specified in the logic, only percentages are given)
+        const defaultSets = {
+            'x sets': '3-5 sets',
+            'x reduced sets': '1-2 sets',
+            'Rest': 'Rest',
+            'Mobility only': 'Mobility only',
+            'Breathwork + walk': 'Breathwork + walk',
+            'Movement flow': 'Movement flow',
+            'Skip session': 'Skip session'
+        };
+
+        // Strength Logic (% of 3RM)
+        const strengthLogic = {
+            'Heavy': {
+                'Green': { percent: 0.85, sets: 'x sets' },
+                'Yellow': { percent: 0.80, sets: 'x reduced sets' },
+                'Red': { percent: null, sets: 'Rest' }
+            },
+            'Heaviest': {
+                'Green': { percent: 0.90, sets: 'x sets', range: '90-92%' }, // Special case for range
+                'Yellow': { percent: 0.85, sets: 'x reduced sets' },
+                'Red': { percent: null, sets: 'Mobility only' }
+            },
+            'Light': {
+                'Green': { percent: 0.75, sets: 'x sets' },
+                'Yellow': { percent: 0.70, sets: 'x reduced sets' },
+                'Red': { percent: null, sets: 'Mobility only' }
+            },
+            'Lightest': {
+                'Green': { percent: 0.70, sets: 'x sets' },
+                'Yellow': { percent: 0.65, sets: 'x reduced sets' },
+                'Red': { percent: null, sets: 'Breathwork + walk' }
+            }
+        };
+
+        // 5RM Strength/Power Logic (% of 5RM)
+        const fiveRMLogic = {
+            'Heavy': {
+                'Green': { percent: 0.80, sets: 'x sets' },
+                'Yellow': { percent: 0.75, sets: 'x reduced sets' },
+                'Red': { percent: null, sets: 'Rest' }
+            },
+            'Heaviest': {
+                'Green': { percent: 0.85, sets: 'x sets', range: '85-87%' },
+                'Yellow': { percent: 0.80, sets: 'x reduced sets' },
+                'Red': { percent: null, sets: 'Mobility only' }
+            },
+            'Light': {
+                'Green': { percent: 0.70, sets: 'x sets' },
+                'Yellow': { percent: 0.65, sets: 'x reduced sets' },
+                'Red': { percent: null, sets: 'Mobility only' }
+            },
+            'Lightest': {
+                'Green': { percent: 0.65, sets: 'x sets' },
+                'Yellow': { percent: 0.60, sets: 'x reduced sets' },
+                'Red': { percent: null, sets: 'Breathwork + walk' }
+            }
+        };
+
+        // Power Logic (% of 10RM)
+        const powerLogic = {
+            'Heavy': {
+                'Green': { percent: 0.75, sets: 'x sets' },
+                'Yellow': { percent: 0.65, sets: 'x sets' },
+                'Red': { percent: null, sets: 'Rest' }
+            },
+            'Heaviest': {
+                'Green': { percent: 0.80, sets: 'x sets' },
+                'Yellow': { percent: 0.70, sets: 'x sets' },
+                'Red': { percent: null, sets: 'Skip session' }
+            },
+            'Light': {
+                'Green': { percent: 0.65, sets: 'x sets' },
+                'Yellow': { percent: 0.60, sets: 'x sets' },
+                'Red': { percent: null, sets: 'Movement flow' }
+            },
+            'Lightest': {
+                'Green': { percent: 0.60, sets: 'x sets' },
+                'Yellow': { percent: 0.55, sets: 'x sets' },
+                'Red': { percent: null, sets: 'Rest' }
+            }
+        };
+
+        // NEW: Menstrual Phase Load Adjustments and Guidance
+        const menstrualPhaseAdjustments = {
+            'Menstrual': {
+                multiplier3RM: 0.85,
+                multiplier5RM: 0.90,
+                multiplier10RM: 0.90,
+                guidance: 'Significantly reduce volume and intensity, especially for contact drills and heavy lifts. Focus on recovery and low-impact skill work (e.g., passing, lineout throws without jumping).',
+                title: 'Menstrual Phase (Day 1–5): Reduce & Recover'
+            },
+            'Follicular': {
+                multiplier3RM: 1.05,
+                multiplier5RM: 1.05,
+                multiplier10RM: 1.05,
+                guidance: 'Ideal for high-intensity contact, speed, agility drills, and maximal strength work. Introduce new complex plays. Push for personal bests in strength and power.',
+                title: 'Follicular Phase (Day 6–14): Increase & Push'
+            },
+            'Ovulatory': {
+                multiplier3RM: 1.00,
+                multiplier5RM: 1.00,
+                multiplier10RM: 1.00,
+                guidance: 'Maintain high intensity for skill work, but emphasize controlled movements and perfect landing mechanics for jumps/tackles due to increased joint laxity. Avoid excessive plyometrics. Peak intensity, but be mindful of joint stability.',
+                title: 'Ovulatory Phase (Day 15–17): Peak Intensity (with Caution)'
+            },
+            'Luteal': {
+                multiplier3RM: 0.95,
+                multiplier5RM: 0.95,
+                multiplier10RM: 0.95,
+                guidance: 'Moderate volume and intensity. Prioritize recovery between sessions. Avoid pushing to failure. Focus on tactical awareness, game strategy, and lower-intensity conditioning. Reduce contact and high-impact drills. Emphasize technique refinement.',
+                title: 'Luteal Phase (Day 18–28): Moderate & Prioritize Recovery'
+            }
+        };
+
+        // Traffic Light Descriptions
+        const trafficLightDescriptions = {
+            'Red': {
+                title: 'RED = Recover',
+                feeling: 'I feel depleted.',
+                selfChecks: [
+                    'Poor sleep or emotionally drained',
+                    'Flat mood or irritability',
+                    'Soreness or pain',
+                    'High stress or anxiety',
+                    'Can’t focus, don’t want to move'
+                ],
+                options: [
+                    'Breathwork, mobility',
+                    'Cyclic sighing or NSDR',
+                    'Light walk, outdoor time',
+                    'Complete rest if needed'
+                ]
+            },
+            'Yellow': {
+                title: 'YELLOW = Adjust',
+                feeling: 'I feel okay, but I’m not 100%.',
+                selfChecks: [
+                    'Slept light or interrupted',
+                    'Feeling a bit sluggish or distracted',
+                    'Mild soreness or stiffness',
+                    'Low motivation but not flat',
+                    'Mentally tired or a bit off'
+                ],
+                options: [
+                    'Shortened session',
+                    'Lower intensity',
+                    'Technique work, mobility, breathwork'
+                ]
+            },
+            'Green': {
+                title: 'GREEN = Go',
+                feeling: 'I feel ready to push.',
+                selfChecks: [
+                    'I slept okay',
+                    'I feel alert, focused',
+                    'No aches or emotional drain',
+                    'I want to train',
+                    'Stress feels manageable'
+                ],
+                options: [
+                    'Full session',
+                    'Higher intensity/volume',
+                    'New skills or heavy lifts'
+                ]
+            }
+        };
+
+        // Function to load saved RMs and selections from localStorage
+        function loadInputs() {
+            const savedThreeRM = localStorage.getItem('aceReadyThreeRM');
+            const savedFiveRM = localStorage.getItem('aceReadyFiveRM');
+            const savedTenRM = localStorage.getItem('aceReadyTenRM');
+            const savedWeeklyBlock = localStorage.getItem('aceReadyWeeklyBlock');
+            const savedTrafficLight = localStorage.getItem('aceReadyTrafficLight');
+            const savedMenstrualPhase = localStorage.getItem('aceReadyMenstrualPhase'); // NEW
+
+            if (savedThreeRM) threeRMInput.value = savedThreeRM;
+            if (savedFiveRM) fiveRMInput.value = savedFiveRM;
+            if (savedTenRM) tenRMInput.value = savedTenRM;
+            if (savedWeeklyBlock) weeklyBlockSelect.value = savedWeeklyBlock;
+            if (savedTrafficLight) trafficLightSelect.value = savedTrafficLight;
+            if (savedMenstrualPhase) menstrualPhaseSelect.value = savedMenstrualPhase; // NEW
+        }
+
+        // Function to save RMs and selections to localStorage
+        function saveInputs() {
+            localStorage.setItem('aceReadyThreeRM', threeRMInput.value);
+            localStorage.setItem('aceReadyFiveRM', fiveRMInput.value);
+            localStorage.setItem('aceReadyTenRM', tenRMInput.value);
+            localStorage.setItem('aceReadyWeeklyBlock', weeklyBlockSelect.value);
+            localStorage.setItem('aceReadyTrafficLight', trafficLightSelect.value);
+            localStorage.setItem('aceReadyMenstrualPhase', menstrualPhaseSelect.value); // NEW
+        }
+
+        // Main calculation function
+        function calculateLoad() {
+            saveInputs(); // Save inputs whenever calculation is triggered
+
+            const threeRM = parseFloat(threeRMInput.value);
+            const fiveRM = parseFloat(fiveRMInput.value);
+            const tenRM = parseFloat(tenRMInput.value);
+            const weeklyBlock = weeklyBlockSelect.value;
+            const trafficLight = trafficLightSelect.value;
+            const menstrualPhase = menstrualPhaseSelect.value; // NEW
+
+            // Update traffic light description
+            displayTrafficLightDescription(trafficLight);
+            // Update menstrual phase description
+            displayMenstrualPhaseDescription(menstrualPhase); // NEW
+
+            // Get menstrual phase multipliers
+            const phaseAdjustments = menstrualPhaseAdjustments[menstrualPhase] || {
+                multiplier3RM: 1.0,
+                multiplier5RM: 1.0,
+                multiplier10RM: 1.0
+            };
+
+            // --- Strength Target (3RM) Calculation ---
+            if (isNaN(threeRM) || threeRM <= 0 || !weeklyBlock || !trafficLight || !menstrualPhase) {
+                strengthTarget3RMDiv.textContent = 'Please fill in all inputs.';
+            } else {
+                const strengthData = strengthLogic[weeklyBlock]?.[trafficLight];
+                if (strengthData) {
+                    if (strengthData.percent !== null) {
+                        const adjustedTargetWeight = (threeRM * strengthData.percent * phaseAdjustments.multiplier3RM).toFixed(1);
+                        let percentageDisplay = `${(strengthData.percent * 100).toFixed(0)}%`;
+                        if (strengthData.range) {
+                            percentageDisplay = strengthData.range;
+                        }
+                        strengthTarget3RMDiv.textContent = `${adjustedTargetWeight} kg (${percentageDisplay} of 3RM, adjusted for phase) - ${defaultSets[strengthData.sets]}`;
+                    } else {
+                        strengthTarget3RMDiv.textContent = defaultSets[strengthData.sets];
+                    }
+                } else {
+                    strengthTarget3RMDiv.textContent = 'N/A (Invalid selection)';
+                }
+            }
+
+            // --- Strength/Power Target (5RM) Calculation ---
+            if (isNaN(fiveRM) || fiveRM <= 0 || !weeklyBlock || !trafficLight || !menstrualPhase) {
+                strengthPowerTarget5RMDiv.textContent = 'Please fill in all inputs.';
+            } else {
+                const fiveRMData = fiveRMLogic[weeklyBlock]?.[trafficLight];
+                if (fiveRMData) {
+                    if (fiveRMData.percent !== null) {
+                        const adjustedTargetWeight = (fiveRM * fiveRMData.percent * phaseAdjustments.multiplier5RM).toFixed(1);
+                        let percentageDisplay = `${(fiveRMData.percent * 100).toFixed(0)}%`;
+                        if (fiveRMData.range) {
+                            percentageDisplay = fiveRMData.range;
+                        }
+                        strengthPowerTarget5RMDiv.textContent = `${adjustedTargetWeight} kg (${percentageDisplay} of 5RM, adjusted for phase) - ${defaultSets[fiveRMData.sets]}`;
+                    } else {
+                        strengthPowerTarget5RMDiv.textContent = defaultSets[fiveRMData.sets];
+                    }
+                } else {
+                    strengthPowerTarget5RMDiv.textContent = 'N/A (Invalid selection)';
+                }
+            }
+
+            // --- Power Target (10RM) Calculation ---
+            if (isNaN(tenRM) || tenRM <= 0 || !weeklyBlock || !trafficLight || !menstrualPhase) {
+                powerTarget10RMDiv.textContent = 'Please fill in all inputs.';
+            } else {
+                const powerData = powerLogic[weeklyBlock]?.[trafficLight];
+                if (powerData) {
+                    if (powerData.percent !== null) {
+                        const adjustedTargetWeight = (tenRM * powerData.percent * phaseAdjustments.multiplier10RM).toFixed(1);
+                        powerTarget10RMDiv.textContent = `${adjustedTargetWeight} kg (${(powerData.percent * 100).toFixed(0)}% of 10RM, adjusted for phase) - ${defaultSets[powerData.sets]}`;
+                    } else {
+                        powerTarget10RMDiv.textContent = defaultSets[powerData.sets];
+                    }
+                } else {
+                    powerTarget10RMDiv.textContent = 'N/A (Invalid selection)';
+                }
+            }
+        }
+
+        // Function to display traffic light description
+        function displayTrafficLightDescription(light) {
+            const description = trafficLightDescriptions[light];
+            if (description) {
+                let html = `<h3>${description.title}</h3>`;
+                html += `<p class="font-bold">${description.feeling}</p>`;
+                html += `<p><strong>Self-checks:</strong></p><ul>`;
+                description.selfChecks.forEach(item => {
+                    html += `<li>${item}</li>`;
+                });
+                html += `</ul><p><strong>${light === 'Red' ? 'Recovery' : 'Training'} Options:</strong></p><ul>`;
+                description.options.forEach(item => {
+                    html += `<li>${item}</li>`;
+                });
+                html += `</ul>`;
+                trafficLightDescDiv.innerHTML = html;
+                trafficLightDescDiv.classList.remove('hidden');
+            } else {
+                trafficLightDescDiv.innerHTML = '';
+                trafficLightDescDiv.classList.add('hidden');
+            }
+        }
+
+        // NEW: Function to display menstrual phase description
+        function displayMenstrualPhaseDescription(phase) {
+            const description = menstrualPhaseAdjustments[phase];
+            if (description) {
+                let html = `<h3>${description.title}</h3>`;
+                html += `<p>${description.guidance}</p>`;
+                menstrualPhaseDescDiv.innerHTML = html;
+                menstrualPhaseDescDiv.classList.remove('hidden');
+            } else {
+                menstrualPhaseDescDiv.innerHTML = '';
+                menstrualPhaseDescDiv.classList.add('hidden');
+            }
+        }
+
+        // Event listeners for changes in inputs
+        threeRMInput.addEventListener('input', calculateLoad);
+        fiveRMInput.addEventListener('input', calculateLoad);
+        tenRMInput.addEventListener('input', calculateLoad);
+        weeklyBlockSelect.addEventListener('change', calculateLoad);
+        trafficLightSelect.addEventListener('change', calculateLoad);
+        menstrualPhaseSelect.addEventListener('change', calculateLoad); // NEW
+
+        // Initial load and calculation when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            loadInputs(); // Load saved inputs first
+            calculateLoad(); // Then perform initial calculation
+        });
+
+    </script>
+</body>
+</html>
